@@ -1,8 +1,8 @@
 #!/bin/sh
 # Writes THIRD_PARTY_NOTICES.md: the license texts of the Go runtime and of
-# every Go module compiled into the asyncapi-playground binary. The licenses
-# of the JavaScript packages in the web UI are written by the UI build to
-# ui/dist/third-party-licenses.md; this file points to it.
+# every Go module compiled into any released asyncapi-playground binary. The
+# licenses of the JavaScript packages in the web UI are written by the UI build
+# to ui/dist/third-party-licenses.md; this file points to it.
 #
 # Run from anywhere; CI fails when the committed file is out of date.
 set -eu
@@ -55,7 +55,10 @@ fence() {
 	echo "## Go standard library and runtime"
 	echo
 	fence "$(go env GOROOT)/LICENSE"
-	go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' ./cmd/asyncapi-playground |
+	for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
+		CGO_ENABLED=0 GOOS="${target%/*}" GOARCH="${target#*/}" \
+			go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' ./cmd/asyncapi-playground
+	done |
 		LC_ALL=C sort -u |
 		while read -r path version dir; do
 			echo
