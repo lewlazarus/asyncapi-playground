@@ -9,7 +9,7 @@ before:
 
 builds:
   - id: asyncapi-playground
-    main: ./cmd/asyncapi-playground
+    main: .
     binary: asyncapi-playground
     env:
       - CGO_ENABLED=0

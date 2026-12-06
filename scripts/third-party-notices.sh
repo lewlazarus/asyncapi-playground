@@ -57,7 +57,7 @@ fence() {
 	fence "$(go env GOROOT)/LICENSE"
 	for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/arm64; do
 		CGO_ENABLED=0 GOOS="${target%/*}" GOARCH="${target#*/}" \
-			go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' ./cmd/asyncapi-playground
+			go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' .
 	done |
 		LC_ALL=C sort -u |
 		while read -r path version dir; do

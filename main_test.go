@@ -33,7 +33,7 @@ func (b *syncBuffer) String() string {
 }
 
 func fixture(name string) string {
-	p, _ := filepath.Abs(filepath.Join("..", "..", "testdata", "projects", name, "asyncapi-gen.yaml"))
+	p, _ := filepath.Abs(filepath.Join("testdata", "projects", name, "asyncapi-gen.yaml"))
 	return p
 }
 
