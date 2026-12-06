@@ -1,0 +1,156 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ReactFlowProvider } from "@xyflow/react";
+import { api } from "../../api/client";
+import type { Catalog, Graph } from "../../api/types";
+import { routeHref } from "../../router";
+import { useLoad } from "../../useLoad";
+import { Details } from "./Details";
+import { FiltersPanel } from "./FiltersPanel";
+import { GraphCanvas } from "./GraphCanvas";
+import { layoutGraph, loadPositions, savePositions, type Positions } from "./layout";
+import { related, visibleParts, type ActionFilter, type Selection } from "./model";
+import styles from "./Explorer.module.css";
+
+// focusIds is a node and everything its selection highlights, so the view
+// shows the whole neighbourhood.
+function focusIds(g: Graph, id: string): string[] {
+  return [...(related(g, { kind: "node", id })?.nodes ?? [id])];
+}
+
+export function Explorer({ catalog, subject }: { catalog: Catalog; subject?: string }) {
+  const graph = useLoad("graph", () => api.graph());
+  return (
+    <div className={styles.layout}>
+      {graph.error && <p className={styles.error}>{graph.error}</p>}
+      {!graph.error && !graph.data && <p className={styles.loading}>Loading…</p>}
+      {graph.data && (
+        <ReactFlowProvider>
+          <ExplorerView catalog={catalog} graph={graph.data} subject={subject} />
+        </ReactFlowProvider>
+      )}
+    </div>
+  );
+}
+
+function ExplorerView({ catalog, graph, subject }: { catalog: Catalog; graph: Graph; subject?: string }) {
+  const project = catalog.project.configPath;
+  const [auto, setAuto] = useState<Positions>();
+  const [dragged, setDragged] = useState<Positions>(() => loadPositions(project));
+  const [layoutError, setLayoutError] = useState<string>();
+  const [hiddenServices, setHiddenServices] = useState<Set<string>>(new Set());
+  const [hiddenActions, setHiddenActions] = useState<Set<ActionFilter>>(new Set());
+  const [selection, setSelection] = useState<Selection>(subject ? { kind: "node", id: `subject:${subject}` } : undefined);
+  const [focus, setFocus] = useState<{ ids: string[]; n: number }>();
+  // selected mirrors selection for the URL effect below, which must not
+  // re-center the view on a subject the user just clicked.
+  const selected = useRef<Selection>(selection);
+
+  useEffect(() => {
+    let live = true;
+    layoutGraph(graph.nodes, graph.edges)
+      .then((p) => live && setAuto(p))
+      .catch((e: unknown) => live && setLayoutError(e instanceof Error ? e.message : String(e)));
+    return () => {
+      live = false;
+    };
+  }, [graph]);
+
+  // A subject named in the URL (a shared link or a search result) is
+  // selected and brought into view.
+  useEffect(() => {
+    if (!subject) return;
+    const id = `subject:${subject}`;
+    if (selected.current?.kind === "node" && selected.current.id === id) return;
+    selected.current = { kind: "node", id };
+    setSelection({ kind: "node", id });
+    setFocus((f) => ({ ids: focusIds(graph, id), n: (f?.n ?? 0) + 1 }));
+  }, [subject, graph]);
+
+  const positions = useMemo<Positions>(() => ({ ...(auto ?? {}), ...dragged }), [auto, dragged]);
+  const visible = useMemo(() => visibleParts(graph, { hiddenServices, hiddenActions }), [graph, hiddenServices, hiddenActions]);
+  const highlight = useMemo(() => related(graph, selection), [graph, selection]);
+
+  const select = useCallback((s: Selection) => {
+    selected.current = s;
+    setSelection(s);
+    // The address names the selected subject, so it can be shared. Replacing
+    // it still updates the route, which keeps later links and searches for
+    // another (or the same) subject working.
+    const subj = s?.kind === "node" && s.id.startsWith("subject:") ? s.id.slice("subject:".length) : undefined;
+    window.location.replace(routeHref({ screen: "explorer", subject: subj }));
+  }, []);
+
+  const onMoved = useCallback(
+    (id: string, x: number, y: number) => {
+      setDragged((d) => {
+        const next = { ...d, [id]: { x, y } };
+        savePositions(project, next);
+        return next;
+      });
+    },
+    [project],
+  );
+
+  const autoLayout = () => {
+    setDragged({});
+    savePositions(project, {});
+    setFocus(undefined);
+  };
+
+  const toggle = <T,>(set: Set<T>, v: T): Set<T> => {
+    const next = new Set(set);
+    if (next.has(v)) next.delete(v);
+    else next.add(v);
+    return next;
+  };
+
+  return (
+    <>
+      <FiltersPanel
+        catalog={catalog}
+        graph={graph}
+        hiddenServices={hiddenServices}
+        hiddenActions={hiddenActions}
+        onToggleService={(s) => setHiddenServices((h) => toggle(h, s))}
+        onToggleAction={(a) => setHiddenActions((h) => toggle(h, a))}
+        selection={selection}
+        onPickSubject={(id) => {
+          select({ kind: "node", id });
+          setFocus((f) => ({ ids: focusIds(graph, id), n: (f?.n ?? 0) + 1 }));
+        }}
+      />
+      <main className={styles.main}>
+        <div className={styles.titleRow}>
+          <h1 className={styles.h1}>Explorer</h1>
+          <span className={styles.declared}>Declared in the documents, not observed at run time</span>
+          <button type="button" className={styles.autoLayout} onClick={autoLayout} disabled={Object.keys(dragged).length === 0} title="Forget dragged positions and lay the graph out again">
+            Auto-layout
+          </button>
+        </div>
+        <div className={styles.canvas}>
+          <div className={styles.legend} aria-label="Legend">
+            <span><i className={styles.lPub} />publishes</span>
+            <span><i className={styles.lSub} />subscribes</span>
+            <span><i className={styles.lReq} />request / reply</span>
+            <span><i className={styles.lPat} />pattern match</span>
+          </div>
+          {layoutError && <p className={styles.error}>Could not lay out the graph: {layoutError}</p>}
+          {graph.nodes.length === 0 && <p className={styles.loading}>No services are loaded.</p>}
+          {auto && (
+            <GraphCanvas
+              graph={graph}
+              positions={positions}
+              visible={visible}
+              highlight={highlight}
+              selection={selection}
+              focus={focus}
+              onSelect={select}
+              onMoved={onMoved}
+            />
+          )}
+        </div>
+      </main>
+      <Details graph={graph} catalog={catalog} selection={selection} onSelect={select} />
+    </>
+  );
+}

@@ -1,0 +1,221 @@
+{
+  "asyncapi": "3.0.0",
+  "id": "urn:example:orders",
+  "info": {
+    "title": "Orders Service",
+    "version": "2.1.0",
+    "description": "Takes orders.",
+    "contact": {"name": "Orders team", "email": "orders@example.com"},
+    "license": {"name": "Apache-2.0"},
+    "tags": [{"name": "commerce"}]
+  },
+  "servers": {
+    "local": {"host": "localhost:4222", "protocol": "nats", "description": "Local NATS"},
+    "legacy": {"host": "mq.example.com:5672", "protocol": "amqp"},
+    "staging": {"host": "nats.staging.example.com:4222", "protocol": "nats", "protocolVersion": "2.10"}
+  },
+  "defaultContentType": "application/json",
+  "channels": {
+    "audit": {
+      "address": "audit.>",
+      "messages": {"AuditEvent": {"$ref": "#/components/messages/AuditEvent"}}
+    },
+    "orders.export": {
+      "address": "orders.export",
+      "messages": {"OrderExport": {"$ref": "#/components/messages/OrderExport"}}
+    },
+    "orders.mixed": {
+      "address": "orders.mixed",
+      "messages": {
+        "OrderCancelled": {"$ref": "#/components/messages/OrderCancelled"},
+        "OrderPlaced": {"$ref": "#/components/messages/OrderPlaced"}
+      }
+    },
+    "orders.placed": {
+      "address": "orders.placed",
+      "messages": {"OrderPlaced": {"$ref": "#/components/messages/OrderPlaced"}},
+      "title": "Placed orders"
+    },
+    "ping": {
+      "address": "ping",
+      "messages": {"Ping": {"$ref": "#/components/messages/Ping"}}
+    },
+    "quotes.region.ask": {
+      "address": "quotes.{region}.ask",
+      "messages": {"QuoteRequest": {"$ref": "#/components/messages/QuoteRequest"}},
+      "parameters": {"region": {"description": "Sales region code"}}
+    },
+    "quotes.region.ask.reply": {
+      "address": null,
+      "messages": {
+        "QuoteError": {"$ref": "#/components/messages/QuoteError"},
+        "Quote": {"$ref": "#/components/messages/Quote"}
+      },
+      "description": "Dynamic NATS reply subject (inbox) for requests sent to quotes.{region}.ask."
+    },
+    "shipments.updated": {
+      "address": "shipments.*.updated",
+      "messages": {"ShipmentUpdated": {"$ref": "#/components/messages/ShipmentUpdated"}}
+    }
+  },
+  "operations": {
+    "askQuote": {
+      "action": "send",
+      "channel": {"$ref": "#/channels/quotes.region.ask"},
+      "summary": "Ask for a price quote.",
+      "messages": [{"$ref": "#/channels/quotes.region.ask/messages/QuoteRequest"}],
+      "reply": {
+        "channel": {"$ref": "#/channels/quotes.region.ask.reply"},
+        "messages": [
+          {"$ref": "#/channels/quotes.region.ask.reply/messages/Quote"},
+          {"$ref": "#/channels/quotes.region.ask.reply/messages/QuoteError"}
+        ]
+      },
+      "x-go-symbol": "example.com/orders.(*Client).AskQuote"
+    },
+    "exportOrders": {
+      "action": "send",
+      "channel": {"$ref": "#/channels/orders.export"},
+      "messages": [{"$ref": "#/channels/orders.export/messages/OrderExport"}]
+    },
+    "onAudit": {
+      "action": "receive",
+      "channel": {"$ref": "#/channels/audit"},
+      "messages": [{"$ref": "#/channels/audit/messages/AuditEvent"}]
+    },
+    "onShipmentUpdated": {
+      "action": "receive",
+      "channel": {"$ref": "#/channels/shipments.updated"},
+      "bindings": {"nats": {"queue": "orders", "bindingVersion": "0.1.0"}},
+      "messages": [{"$ref": "#/channels/shipments.updated/messages/ShipmentUpdated"}]
+    },
+    "ping": {
+      "action": "send",
+      "channel": {"$ref": "#/channels/ping"},
+      "messages": [{"$ref": "#/channels/ping/messages/Ping"}]
+    },
+    "publishMixed": {
+      "action": "send",
+      "channel": {"$ref": "#/channels/orders.mixed"},
+      "messages": [
+        {"$ref": "#/channels/orders.mixed/messages/OrderPlaced"},
+        {"$ref": "#/channels/orders.mixed/messages/OrderCancelled"}
+      ]
+    },
+    "publishOrderPlaced": {
+      "action": "send",
+      "channel": {"$ref": "#/channels/orders.placed"},
+      "summary": "Announce a placed order.",
+      "description": "Publishes every placed order to the ORDERS stream.",
+      "tags": [{"name": "jetstream"}],
+      "messages": [{"$ref": "#/channels/orders.placed/messages/OrderPlaced"}],
+      "x-go-address-const": "example.com/orders/subjects.OrderPlaced",
+      "x-go-symbol": "example.com/orders.(*Publisher).PublishOrderPlaced",
+      "x-nats-jetstream": {"stream": "ORDERS"}
+    }
+  },
+  "components": {
+    "schemas": {
+      "Address": {
+        "type": "object",
+        "properties": {
+          "city": {"type": "string"},
+          "zip": {"type": "string", "pattern": "^[0-9]{5}$"}
+        },
+        "required": ["city"],
+        "x-go-type": "example.com/orders.Address"
+      },
+      "AuditEvent": {
+        "type": "object",
+        "properties": {"actor": {"type": "string"}, "at": {"type": "string", "format": "date-time"}},
+        "required": ["actor"]
+      },
+      "Money": {
+        "type": "object",
+        "properties": {
+          "amount": {"type": "integer", "minimum": 1},
+          "currency": {"type": "string", "default": "EUR"}
+        },
+        "required": ["amount", "currency"],
+        "x-go-type": "example.com/orders.Money"
+      },
+      "OrderCancelled": {
+        "type": "object",
+        "properties": {"order_id": {"type": "string"}, "reason": {"type": ["string", "null"]}},
+        "required": ["order_id", "reason"]
+      },
+      "OrderHeaders": {
+        "type": "object",
+        "properties": {
+          "X-Trace": {"type": "string"},
+          "X-Tags": {"type": "array", "items": {"type": "string"}}
+        },
+        "required": ["X-Trace"]
+      },
+      "OrderPlaced": {
+        "type": "object",
+        "description": "OrderPlaced is published for every new order.",
+        "properties": {
+          "order_id": {"type": "string", "format": "uuid"},
+          "total": {"description": "Order total.", "allOf": [{"$ref": "#/components/schemas/Money"}]},
+          "ship_to": {"$ref": "#/components/schemas/Address"},
+          "items": {"type": "array", "items": {"type": "object", "properties": {"sku": {"type": "string"}, "qty": {"type": "integer", "minimum": 1}}, "required": ["sku", "qty"]}},
+          "express": {"type": "boolean"},
+          "labels": {"type": "object", "additionalProperties": {"type": "string"}},
+          "placed_at": {"type": "string", "format": "date-time"},
+          "contact": {"type": "string", "format": "email"},
+          "site": {"type": "string", "format": "uri"},
+          "day": {"type": "string", "format": "date"},
+          "channel": {"type": "string", "enum": ["web", "store"]},
+          "note": {"oneOf": [{"type": "null"}, {"type": "string"}]},
+          "weight": {"type": "number"}
+        },
+        "required": ["order_id", "total", "items"],
+        "x-go-type": "example.com/orders.OrderPlaced"
+      },
+      "Ping": {"type": "object"},
+      "Quote": {
+        "type": "object",
+        "properties": {"price": {"type": "integer"}},
+        "required": ["price"]
+      },
+      "QuoteError": {
+        "type": "object",
+        "properties": {"error": {"type": "string"}},
+        "required": ["error"],
+        "additionalProperties": false
+      },
+      "QuoteRequest": {
+        "type": "object",
+        "properties": {"sku": {"type": "string", "examples": ["sku-1"]}},
+        "required": ["sku"]
+      },
+      "ShipmentUpdated": {
+        "type": "object",
+        "properties": {"shipment_id": {"type": "string"}, "state": {"type": "string", "const": "updated"}},
+        "required": ["shipment_id"]
+      }
+    },
+    "messages": {
+      "AuditEvent": {"name": "AuditEvent", "payload": {"$ref": "#/components/schemas/AuditEvent"}},
+      "OrderCancelled": {"name": "OrderCancelled", "payload": {"$ref": "#/components/schemas/OrderCancelled"}},
+      "OrderExport": {"name": "OrderExport", "contentType": "text/csv", "payload": {"type": "string"}},
+      "OrderPlaced": {
+        "name": "OrderPlaced",
+        "title": "Order placed",
+        "summary": "A new order.",
+        "headers": {"$ref": "#/components/schemas/OrderHeaders"},
+        "payload": {"$ref": "#/components/schemas/OrderPlaced"},
+        "examples": [
+          {"name": "minimal", "payload": {"order_id": "7b0c8f8e-0000-4000-8000-000000000001", "total": {"amount": 1200, "currency": "EUR"}, "items": [{"sku": "sku-1", "qty": 1}]}},
+          {"name": "express", "payload": {"order_id": "7b0c8f8e-0000-4000-8000-000000000002", "total": {"amount": 99, "currency": "USD"}, "items": [], "express": true}}
+        ]
+      },
+      "Ping": {"name": "Ping", "payload": {"$ref": "#/components/schemas/Ping"}},
+      "Quote": {"name": "Quote", "payload": {"$ref": "#/components/schemas/Quote"}},
+      "QuoteError": {"name": "QuoteError", "payload": {"$ref": "#/components/schemas/QuoteError"}},
+      "QuoteRequest": {"name": "QuoteRequest", "payload": {"$ref": "#/components/schemas/QuoteRequest"}},
+      "ShipmentUpdated": {"name": "ShipmentUpdated", "contentType": "application/vnd.shipment+json", "payload": {"$ref": "#/components/schemas/ShipmentUpdated"}}
+    }
+  }
+}

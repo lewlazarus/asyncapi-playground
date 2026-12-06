@@ -1,0 +1,20 @@
+.view {
+  margin: 0;
+  padding: 14px 16px;
+  font-size: 12.5px;
+  line-height: 1.7;
+  overflow-x: auto;
+  color: var(--text);
+}
+
+.key {
+  color: var(--code-key);
+}
+
+.string {
+  color: var(--code-string);
+}
+
+.literal {
+  color: var(--code-literal);
+}

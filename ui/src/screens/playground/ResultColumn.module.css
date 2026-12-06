@@ -1,0 +1,273 @@
+.column {
+  flex: 1 1 340px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.empty {
+  margin: 0;
+  padding: 18px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.when {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.iconOk,
+.iconBad {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.iconOk {
+  background: var(--selected-bg);
+  color: var(--link);
+}
+
+.iconBad {
+  background: var(--error-bg);
+  color: var(--error);
+}
+
+.statusText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.statusTitle {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tile {
+  background: var(--surface-sunken);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+
+.tileLabel {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.tileValue {
+  font-weight: 600;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+.noteMuted {
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.server {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.para {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.none {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.headers {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+}
+
+.headers div {
+  display: flex;
+  gap: 8px;
+}
+
+.headers dt {
+  color: var(--code-key);
+}
+
+.headers dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.code {
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.errBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--error-soft);
+  border: 1px solid var(--error-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.errLine {
+  display: block;
+  font-size: 13px;
+  color: var(--text-label);
+}
+
+.errLine :global(.mono) {
+  color: var(--error);
+}
+
+.sent {
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.forced {
+  font-size: 12px;
+  color: var(--error);
+}
+
+.badgeBad,
+.badgeOk {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.badgeBad {
+  color: var(--error);
+  background: var(--error-bg);
+}
+
+.badgeOk {
+  color: var(--selected-text);
+  background: var(--selected-bg);
+}
+
+.errItem {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 18px 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+
+div.errItem {
+  cursor: default;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--error);
+  flex: none;
+  margin-top: 6px;
+}
+
+.errText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.errMsg {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.foot {
+  margin: 0;
+  padding: 14px 18px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.preview {
+  overflow: hidden;
+}
+
+.previewCode {
+  font-size: 12px;
+  padding: 16px 18px;
+  background: var(--surface-subtle);
+  max-height: 520px;
+  overflow: auto;
+}
+
+.preview .foot {
+  border-top: 1px solid var(--border);
+  padding: 10px 18px;
+}
+
+.hint {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-muted);
+}

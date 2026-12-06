@@ -1,0 +1,30 @@
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The Explorer fills the window; its panels scroll on their own. */
+.fixed {
+  height: 100vh;
+  height: 100dvh;
+}
+
+@media (max-width: 900px) {
+  .fixed {
+    height: auto;
+  }
+}
+
+.note,
+.error {
+  margin: 24px;
+}
+
+.note {
+  color: var(--text-muted);
+}
+
+.error {
+  color: var(--error);
+}

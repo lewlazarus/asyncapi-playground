@@ -1,0 +1,44 @@
+# Release configuration: https://goreleaser.com
+version: 2
+
+project_name: asyncapi-playground
+
+before:
+  hooks:
+    - go test ./...
+
+builds:
+  - id: asyncapi-playground
+    main: ./cmd/asyncapi-playground
+    binary: asyncapi-playground
+    env:
+      - CGO_ENABLED=0
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }} -X main.commit={{ .FullCommit }}
+
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - LICENSE
+      - NOTICE
+      - THIRD_PARTY_NOTICES.md
+      - ui/dist/third-party-licenses.md
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"

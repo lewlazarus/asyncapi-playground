@@ -1,0 +1,252 @@
+.root {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px 16px;
+  align-items: start;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.name {
+  font-weight: 500;
+}
+
+.parent {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.optional {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.description {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.error {
+  font-size: 12px;
+  color: var(--error);
+}
+
+.group {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.nested {
+  border-radius: 10px;
+}
+
+.groupHead {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border: 0;
+  background: var(--surface-muted);
+  padding: 12px 14px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+}
+
+.nested > .groupHead {
+  padding: 10px 12px;
+}
+
+.groupRight {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.groupErrors {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--error);
+}
+
+.chevron {
+  color: var(--link);
+  transition: transform 0.15s;
+  flex: none;
+}
+
+.closed {
+  transform: rotate(-90deg);
+}
+
+.groupBody {
+  padding: 16px 16px 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.card {
+  border: 1px solid var(--border-input);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 4px;
+  background: var(--surface-subtle);
+}
+
+.cardToggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  padding: 6px 8px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.cardToggle .muted {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardBody {
+  padding: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.fieldset {
+  margin: 0;
+  border: 1px dashed var(--border-dashed);
+  border-radius: 10px;
+  padding: 12px 14px 14px;
+  min-width: 0;
+}
+
+.legend {
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.addItem {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px dashed var(--selected-border);
+  background: var(--surface);
+  color: var(--link);
+  border-radius: 8px;
+  padding: 9px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px;
+  gap: 8px;
+}
+
+.mapRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 40px;
+  gap: 8px;
+  align-items: start;
+}
+
+.mapRow .in {
+  width: 100%;
+}
+
+.addEntry {
+  align-self: flex-start;
+  padding: 6px 2px;
+}
+
+.nullRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.nullRow > .in,
+.nullRow > input:first-child {
+  flex: 1;
+}
+
+.nullToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-label);
+}
+
+.boolean {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+}
+
+.json {
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-input);
+  border-radius: 8px;
+  background: var(--surface-subtle);
+  font-size: 12.5px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.json[aria-invalid="true"] {
+  border-color: var(--error);
+}

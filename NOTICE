@@ -1,0 +1,8 @@
+asyncapi-playground
+Copyright 2026 The asyncapi-playground Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It includes third-party software under their own licenses, listed with their
+license texts in THIRD_PARTY_NOTICES.md. The built web UI also carries
+third-party-licenses.md for the JavaScript packages bundled into it.

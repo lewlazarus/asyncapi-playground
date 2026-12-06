@@ -1,0 +1,14 @@
+# Hand-written fixture covering what asyncapi-gen's golden cases do not:
+# JetStream streams, wildcard addresses, headers, operations with several
+# messages, non-JSON content, several reply messages, a non-NATS server, a JSON
+# document via an explicit output path, and two services on one subject with
+# different schemas and different brokers.
+version: 1
+output:
+  dir: docs/asyncapi
+services:
+  - name: orders
+    output: specs/orders.json
+    packages: ["./orders/..."]
+  - name: shipping
+    packages: ["./shipping/..."]

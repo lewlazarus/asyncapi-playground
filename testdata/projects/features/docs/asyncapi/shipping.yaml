@@ -1,0 +1,70 @@
+# Hand-written fixture; see ../../asyncapi-gen.yaml.
+asyncapi: 3.0.0
+info:
+  title: Shipping Service
+  version: 1.0.0
+servers:
+  edge:
+    host: nats.edge.example.com:4222
+    protocol: nats
+defaultContentType: application/json
+channels:
+  orders.placed:
+    address: orders.placed
+    messages:
+      OrderPlaced:
+        $ref: '#/components/messages/OrderPlaced'
+  shipments.eu.updated:
+    address: shipments.eu.updated
+    messages:
+      ShipmentUpdated:
+        $ref: '#/components/messages/ShipmentUpdated'
+operations:
+  onOrderPlaced:
+    action: receive
+    channel:
+      $ref: '#/channels/orders.placed'
+    bindings:
+      nats:
+        queue: shipping
+        bindingVersion: 0.1.0
+    messages:
+      - $ref: '#/channels/orders.placed/messages/OrderPlaced'
+  publishShipmentUpdated:
+    action: send
+    channel:
+      $ref: '#/channels/shipments.eu.updated'
+    messages:
+      - $ref: '#/channels/shipments.eu.updated/messages/ShipmentUpdated'
+components:
+  schemas:
+    OrderPlaced:
+      type: object
+      description: The shipping view of a placed order.
+      properties:
+        order_id:
+          type: string
+        total:
+          type: integer
+        priority:
+          type: boolean
+      required:
+        - order_id
+    ShipmentUpdated:
+      type: object
+      properties:
+        shipment_id:
+          type: string
+        state:
+          type: string
+      required:
+        - shipment_id
+  messages:
+    OrderPlaced:
+      name: OrderPlaced
+      payload:
+        $ref: '#/components/schemas/OrderPlaced'
+    ShipmentUpdated:
+      name: ShipmentUpdated
+      payload:
+        $ref: '#/components/schemas/ShipmentUpdated'

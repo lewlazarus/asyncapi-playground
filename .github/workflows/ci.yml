@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        if: runner.os == 'Linux'
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - run: go vet ./...
+      - run: go test ./...
+      - name: third-party notices are up to date
+        if: runner.os == 'Linux'
+        run: |
+          scripts/third-party-notices.sh
+          if ! git diff --exit-code --stat -- THIRD_PARTY_NOTICES.md; then
+            echo "::error::THIRD_PARTY_NOTICES.md is out of date. Run scripts/third-party-notices.sh and commit the result."
+            exit 1
+          fi
+
+  # The UI's build output is committed so that `go install` ships it. This job
+  # rebuilds it and fails when the committed copy is out of date.
+  ui:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ui/.nvmrc
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: ui/dist matches the source
+        run: |
+          git add -N dist
+          if ! git diff --exit-code --stat -- dist; then
+            echo "::error::ui/dist is out of date. Run 'npm run build' in ui/ and commit the result."
+            exit 1
+          fi
+
+  # Installing from source must work without Node.js and must serve the UI.
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go install ./cmd/asyncapi-playground
+      - run: asyncapi-playground version
+      - name: serves the UI and the API
+        run: |
+          asyncapi-playground --config testdata/projects/request-reply/asyncapi-gen.yaml --listen 127.0.0.1:8090 &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:8090/api/v1/health && break; sleep 1; done
+          curl -sf http://127.0.0.1:8090/ | grep -q '<div id="root">'
+          curl -sf http://127.0.0.1:8090/api/v1/catalog | grep -q '"users.handleGetUser"'
