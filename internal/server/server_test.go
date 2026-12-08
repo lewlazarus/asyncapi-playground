@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"io"
@@ -67,10 +68,13 @@ func newTestServer(t *testing.T, fixture string, conn send.Connection) *testServ
 		UI: fstest.MapFS{
 			"index.html":    {Data: []byte("<html>ui</html>")},
 			"assets/app.js": {Data: []byte("console.log(1)")},
+			"assets/big.js": {Data: []byte(bigJS)},
 		},
 	}, c)
 	return &testServer{Server: s, sender: fs, h: s.Handler(), opts: opts}
 }
+
+var bigJS = strings.Repeat("console.log(1);\n", 500)
 
 type resp struct {
 	code   int
@@ -528,6 +532,70 @@ func TestAPI_WEB14_UICacheHeaders(t *testing.T) {
 	} {
 		if got := ts.do("GET", p, nil).header.Get("Cache-Control"); got != want {
 			t.Errorf("%s Cache-Control = %q, want %q", p, got, want)
+		}
+	}
+}
+
+func TestAPI_WEB15_UIGzip(t *testing.T) {
+	ts := newTestServer(t, "basic-pubsub", send.Connection{})
+	gz := func(enc string) func(*http.Request) {
+		return func(r *http.Request) { r.Header.Set("Accept-Encoding", enc) }
+	}
+
+	r := ts.do("GET", "/assets/big.js", nil, gz("gzip, deflate, br"))
+	if r.code != 200 || r.header.Get("Content-Encoding") != "gzip" {
+		t.Fatalf("big asset: %d, Content-Encoding %q", r.code, r.header.Get("Content-Encoding"))
+	}
+	if ct := r.header.Get("Content-Type"); !strings.HasPrefix(ct, "text/javascript") {
+		t.Errorf("Content-Type = %q", ct)
+	}
+	if got := r.header.Get("Cache-Control"); got != "public, max-age=31536000, immutable" {
+		t.Errorf("Cache-Control = %q", got)
+	}
+	if len(r.body) >= len(bigJS) {
+		t.Errorf("compressed %d bytes, original %d", len(r.body), len(bigJS))
+	}
+	zr, err := gzip.NewReader(bytes.NewReader(r.body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if plain, err := io.ReadAll(zr); err != nil || string(plain) != bigJS {
+		t.Errorf("decompressed body differs: %v", err)
+	}
+
+	for name, enc := range map[string]string{"none": "", "identity": "identity", "q=0": "gzip;q=0", "star q=0": "*;q=0"} {
+		r := ts.do("GET", "/assets/big.js", nil, gz(enc))
+		if r.header.Get("Content-Encoding") != "" || string(r.body) != bigJS {
+			t.Errorf("%s: sent compressed", name)
+		}
+	}
+	if r := ts.do("GET", "/assets/app.js", nil, gz("gzip")); r.header.Get("Content-Encoding") != "" || string(r.body) != "console.log(1)" {
+		t.Errorf("small asset was compressed")
+	}
+	for _, p := range []string{"/", "/explorer", "/assets/big.js", "/assets/app.js"} {
+		if got := ts.do("GET", p, nil, gz("gzip")).header.Get("Vary"); got != "Accept-Encoding" {
+			t.Errorf("%s Vary = %q", p, got)
+		}
+	}
+}
+
+func TestAcceptsGzip(t *testing.T) {
+	for h, want := range map[string]bool{
+		"":              false,
+		"gzip":          true,
+		"GZIP":          true,
+		"deflate, gzip": true,
+		"gzip;q=0.5":    true,
+		"gzip; q=0":     false,
+		"gzip;q=0.0":    false,
+		"*":             true,
+		"*;q=0":         false,
+		"*, gzip;q=0":   false,
+		"br, identity":  false,
+		"x-gzip":        false,
+	} {
+		if got := acceptsGzip(h); got != want {
+			t.Errorf("acceptsGzip(%q) = %v, want %v", h, got, want)
 		}
 	}
 }

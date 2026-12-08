@@ -3,6 +3,7 @@
 package server
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io/fs"
@@ -12,6 +13,7 @@ import (
 	"path"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/lewlazarus/asyncapi-playground/internal/catalog"
 	"github.com/lewlazarus/asyncapi-playground/internal/diag"
@@ -41,6 +43,7 @@ type Server struct {
 	cfg Config
 	mu  sync.RWMutex
 	st  *state
+	gz  *gzipCache
 }
 
 type state struct {
@@ -51,6 +54,9 @@ type state struct {
 // New returns a server for an already loaded catalog.
 func New(cfg Config, c *catalog.Catalog) *Server {
 	s := &Server{cfg: cfg}
+	if cfg.UI != nil {
+		s.gz = &gzipCache{ui: cfg.UI}
+	}
 	s.st = s.newState(c)
 	return s
 }
@@ -154,6 +160,7 @@ func (s *Server) ui() http.Handler {
 		if p == "" {
 			p = "index.html"
 		}
+		name := p
 		_, err := fs.Stat(s.cfg.UI, p)
 		if err != nil {
 			if path.Ext(p) != "" {
@@ -163,6 +170,7 @@ func (s *Server) ui() http.Handler {
 			// Client-side routes get the app's entry page.
 			r = r.Clone(r.Context())
 			r.URL.Path = "/"
+			name = "index.html"
 		}
 		// Built assets have content-hashed names, so they never change. The
 		// entry page must be checked every time, or a browser keeps running
@@ -171,6 +179,16 @@ func (s *Server) ui() http.Handler {
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
 		} else {
 			w.Header().Set("Cache-Control", "no-cache")
+		}
+		w.Header().Set("Vary", "Accept-Encoding")
+		// A request for /index.html is left to the file server, which
+		// redirects it to /.
+		if !strings.HasSuffix(r.URL.Path, "/index.html") && acceptsGzip(r.Header.Get("Accept-Encoding")) {
+			if data := s.gz.get(name); data != nil {
+				w.Header().Set("Content-Encoding", "gzip")
+				http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(data))
+				return
+			}
 		}
 		files.ServeHTTP(w, r)
 	})

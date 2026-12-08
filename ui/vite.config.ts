@@ -13,8 +13,9 @@ export default defineConfig({
     // The server's Content-Security-Policy is default-src 'self', which
     // blocks data: URLs, so every asset must be a separate file.
     assetsInlineLimit: 0,
-    // One local bundle; there is no network cost to split it for.
-    chunkSizeWarningLimit: 1500,
+    // The Explorer is split into its own chunk; the ELK layout worker is a
+    // separate file well over the default warning size.
+    chunkSizeWarningLimit: 1700,
     // Every bundled package's license, shipped with the UI and the binary.
     license: { fileName: "third-party-licenses.md" },
   },
