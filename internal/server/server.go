@@ -181,6 +181,9 @@ func (s *Server) ui() http.Handler {
 			w.Header().Set("Cache-Control", "no-cache")
 		}
 		w.Header().Set("Vary", "Accept-Encoding")
+		if ct, ok := uiTypes[path.Ext(name)]; ok {
+			w.Header().Set("Content-Type", ct)
+		}
 		// A request for /index.html is left to the file server, which
 		// redirects it to /.
 		if !strings.HasSuffix(r.URL.Path, "/index.html") && acceptsGzip(r.Header.Get("Accept-Encoding")) {
@@ -192,6 +195,24 @@ func (s *Server) ui() http.Handler {
 		}
 		files.ServeHTTP(w, r)
 	})
+}
+
+// uiTypes are the content types of UI files. They are fixed here because
+// the mime package also reads the operating system's registry, which on some
+// systems names other types (for example application/javascript for .js).
+var uiTypes = map[string]string{
+	".html":  "text/html; charset=utf-8",
+	".js":    "text/javascript; charset=utf-8",
+	".mjs":   "text/javascript; charset=utf-8",
+	".css":   "text/css; charset=utf-8",
+	".json":  "application/json",
+	".map":   "application/json",
+	".svg":   "image/svg+xml",
+	".png":   "image/png",
+	".ico":   "image/x-icon",
+	".woff2": "font/woff2",
+	".txt":   "text/plain; charset=utf-8",
+	".md":    "text/markdown; charset=utf-8",
 }
 
 func writeJSON(w http.ResponseWriter, status int, v any) {

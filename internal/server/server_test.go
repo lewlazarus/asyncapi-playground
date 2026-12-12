@@ -536,6 +536,19 @@ func TestAPI_WEB14_UICacheHeaders(t *testing.T) {
 	}
 }
 
+func TestAPI_WEB14_UIContentTypes(t *testing.T) {
+	ts := newTestServer(t, "basic-pubsub", send.Connection{})
+	for p, want := range map[string]string{
+		"/":              "text/html; charset=utf-8",
+		"/explorer":      "text/html; charset=utf-8",
+		"/assets/app.js": "text/javascript; charset=utf-8",
+	} {
+		if got := ts.do("GET", p, nil).header.Get("Content-Type"); got != want {
+			t.Errorf("%s Content-Type = %q, want %q", p, got, want)
+		}
+	}
+}
+
 func TestAPI_WEB15_UIGzip(t *testing.T) {
 	ts := newTestServer(t, "basic-pubsub", send.Connection{})
 	gz := func(enc string) func(*http.Request) {
