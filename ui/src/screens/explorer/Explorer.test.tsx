@@ -100,6 +100,23 @@ describe("Explorer", () => {
     expect(within(details).getByRole("link", { name: "View in Reference" })).toHaveAttribute("href", "#/reference/users/operations/publishUserCreated");
   });
 
+  it("WEB-80 downloads the graph as SVG", async () => {
+    const blobs: Blob[] = [];
+    const { createObjectURL, revokeObjectURL } = URL;
+    URL.createObjectURL = (b: Blob) => (blobs.push(b), "blob:x");
+    URL.revokeObjectURL = () => {};
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
+      expect(this.download).toBe("p-explorer.svg");
+    });
+    render(<Explorer catalog={catalog} />);
+    await userEvent.click(await screen.findByText("Download image"));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "SVG" }));
+    expect(click).toHaveBeenCalledOnce();
+    expect(await blobs[0].text()).toContain(">users.created<");
+    click.mockRestore();
+    Object.assign(URL, { createObjectURL, revokeObjectURL });
+  });
+
   it("WEB-61 puts a subject picked in the Explorer into the address", async () => {
     window.location.hash = "#/explorer";
     render(<Explorer catalog={catalog} />);

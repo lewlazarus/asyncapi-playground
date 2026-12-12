@@ -214,6 +214,67 @@
   cursor: pointer;
 }
 
+.download {
+  position: relative;
+}
+
+.downloadButton {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-input);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+
+.downloadButton::-webkit-details-marker {
+  display: none;
+}
+
+.downloadButton::after {
+  content: "";
+  margin-left: 8px;
+  border: 4px solid transparent;
+  border-top-color: currentColor;
+  transform: translateY(2px);
+}
+
+.downloadMenu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 10;
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(22, 28, 43, 0.12);
+}
+
+.downloadMenu button {
+  text-align: left;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.downloadMenu button:hover:not(:disabled) {
+  background: var(--selected-bg);
+}
+
 .autoLayout:disabled {
   color: var(--text-faint);
   cursor: default;

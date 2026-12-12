@@ -5,6 +5,7 @@ import type { Catalog, Graph } from "../../api/types";
 import { routeHref } from "../../router";
 import { useLoad } from "../../useLoad";
 import { Details } from "./Details";
+import { buildScene, downloadPng, downloadSvg } from "./exportImage";
 import { FiltersPanel } from "./FiltersPanel";
 import { GraphCanvas } from "./GraphCanvas";
 import { layoutGraph, loadPositions, savePositions, type Positions } from "./layout";
@@ -15,6 +16,10 @@ import styles from "./Explorer.module.css";
 // shows the whole neighbourhood.
 function focusIds(g: Graph, id: string): string[] {
   return [...(related(g, { kind: "node", id })?.nodes ?? [id])];
+}
+
+function baseName(path: string): string {
+  return path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() ?? "";
 }
 
 export function Explorer({ catalog, subject }: { catalog: Catalog; subject?: string }) {
@@ -97,6 +102,29 @@ function ExplorerView({ catalog, graph, subject }: { catalog: Catalog; graph: Gr
     setFocus(undefined);
   };
 
+  const [exportError, setExportError] = useState<string>();
+  const menu = useRef<HTMLDetailsElement>(null);
+  // The menu closes on a click anywhere outside it.
+  useEffect(() => {
+    const close = (e: PointerEvent) => {
+      if (menu.current && !menu.current.contains(e.target as Node)) menu.current.removeAttribute("open");
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, []);
+  const download = (format: "png" | "svg") => {
+    menu.current?.removeAttribute("open");
+    setExportError(undefined);
+    const scene = buildScene(graph, positions, visible);
+    const name = `${baseName(catalog.project.dir) || "asyncapi"}-explorer`;
+    try {
+      if (format === "svg") downloadSvg(scene, name);
+      else downloadPng(scene, name).catch((e: unknown) => setExportError(e instanceof Error ? e.message : String(e)));
+    } catch (e) {
+      setExportError(e instanceof Error ? e.message : String(e));
+    }
+  };
+
   const toggle = <T,>(set: Set<T>, v: T): Set<T> => {
     const next = new Set(set);
     if (next.has(v)) next.delete(v);
@@ -126,7 +154,17 @@ function ExplorerView({ catalog, graph, subject }: { catalog: Catalog; graph: Gr
           <button type="button" className={styles.autoLayout} onClick={autoLayout} disabled={Object.keys(dragged).length === 0} title="Forget dragged positions and lay the graph out again">
             Auto-layout
           </button>
+          <details ref={menu} className={styles.download}>
+            <summary className={styles.downloadButton} title="Save the services, subjects and links shown, as an image">
+              Download image
+            </summary>
+            <div className={styles.downloadMenu} role="menu">
+              <button type="button" role="menuitem" onClick={() => download("png")} disabled={!auto}>PNG</button>
+              <button type="button" role="menuitem" onClick={() => download("svg")} disabled={!auto}>SVG</button>
+            </div>
+          </details>
         </div>
+        {exportError && <p className={styles.error}>Could not save the image: {exportError}</p>}
         <div className={styles.canvas}>
           <div className={styles.legend} aria-label="Legend">
             <span><i className={styles.lPub} />publishes</span>

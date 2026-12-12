@@ -52,29 +52,63 @@
   font-weight: 600;
 }
 
+/* The project block takes the rest of the row and asks only for room for
+   Reload, so Reload stays on the row. The path, then the document count,
+   are hidden when there is not enough room for them. */
 .project {
+  flex: 1 1 100px;
+  min-width: 100px;
+  container-type: inline-size;
   margin-left: auto;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
-  flex-wrap: wrap;
-  min-width: 0;
 }
 
-.path {
+.project > * {
+  flex: none;
+}
+
+/* Long paths lose their start, keeping the file name in view. */
+.project > .path {
+  flex: 0 1 auto;
+  min-width: 0;
   font-size: 12px;
   color: var(--text-muted);
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  direction: rtl;
+  text-align: left;
 }
 
 .docs {
   font-size: 12px;
   color: var(--text-2);
+  white-space: nowrap;
 }
 
-.problem {
+.project > .problem {
+  flex: 0 1 auto;
+  min-width: 0;
   font-size: 12px;
   color: var(--error);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@container (max-width: 400px) {
+  .project > .path {
+    display: none;
+  }
+}
+
+@container (max-width: 290px) {
+  .project > .docs {
+    display: none;
+  }
 }
 
 .reload {

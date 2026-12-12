@@ -11,7 +11,8 @@ import {
   type Edge,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import type { Graph, GraphEdge } from "../../api/types";
+import type { Graph } from "../../api/types";
+import { edgeColor, edgeDash } from "./edgeStyle";
 import { nodeSize, type Positions } from "./layout";
 import { serviceStats, type Selection, type Visible } from "./model";
 import { nodeTypes, type FlowNode } from "./nodes";
@@ -19,19 +20,6 @@ import styles from "./Explorer.module.css";
 
 // The legend sits over the top-left corner, so fitting leaves room for it.
 const fitPadding = { top: "64px", bottom: "40px", left: "40px", right: "40px" } as const;
-
-const colors = {
-  publishes: "#2098e0",
-  subscribes: "#6a55c8",
-  reply: "#c27a12",
-  pattern: "#7d8799",
-};
-
-function edgeColor(e: GraphEdge): string {
-  if (e.kind === "pattern") return colors.pattern;
-  if (e.style === "dashed") return colors.reply;
-  return e.kind === "publishes" ? colors.publishes : colors.subscribes;
-}
 
 interface Props {
   graph: Graph;
@@ -91,7 +79,7 @@ export function GraphCanvas({ graph, positions, visible, highlight, selection, f
           style: {
             stroke: color,
             strokeWidth: chosen ? 3.5 : highlight && lit ? 2.5 : 2,
-            strokeDasharray: e.style === "dashed" ? "6 5" : e.style === "dotted" ? "2 4" : undefined,
+            strokeDasharray: edgeDash(e),
             opacity: lit ? 1 : 0.3,
           },
           interactionWidth: 16,

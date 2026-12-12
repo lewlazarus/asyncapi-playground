@@ -40,7 +40,7 @@ export function ServiceNode({ data }: NodeProps<ServiceFlowNode>) {
   );
 }
 
-const warningText: Record<GraphWarning["kind"], string> = {
+export const warningText: Record<GraphWarning["kind"], string> = {
   "schema-mismatch": "schema differs",
   "different-brokers": "may be different brokers",
 };

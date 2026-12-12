@@ -1,7 +1,8 @@
 .wrap {
   position: relative;
-  flex: 0 1 340px;
-  min-width: 220px;
+  flex: 1 1 220px;
+  min-width: 200px;
+  max-width: 340px;
 }
 
 .box {

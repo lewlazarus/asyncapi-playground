@@ -60,7 +60,7 @@ export function Header({ route, catalog, reloading, reloadProblems, onReload }: 
       {catalog && (
         <div className={styles.project}>
           <span className={`mono ${styles.path}`} title={catalog.project.configPath}>
-            {catalog.project.configPath}
+            <span dir="ltr">{catalog.project.configPath}</span>
           </span>
           <span className={styles.docs}>
             {loaded} {loaded === 1 ? "document" : "documents"}
