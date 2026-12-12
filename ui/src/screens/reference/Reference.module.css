@@ -89,7 +89,6 @@
 }
 
 .content {
-  max-width: 1080px;
   display: flex;
   flex-direction: column;
   gap: 22px;
