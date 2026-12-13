@@ -148,34 +148,46 @@ function SubjectDetails({ graph, node, onSelect }: { graph: Graph; node: GraphNo
           </span>
         )}
       </div>
-      {brokers && (
-        <div className={styles.warning}>
-          <span className={styles.warningTitle}>May be different brokers</span>
-          <span>The services on this subject name different server hosts, so they may not talk to each other.</span>
-          {brokers.hosts?.map((h) => (
-            <span key={h.service}>
-              {serviceTitle(graph, h.service)}: <span className="mono">{h.hosts.join(", ") || "no servers"}</span>
-            </span>
-          ))}
-        </div>
-      )}
-      {mismatch && (
-        <div className={styles.warning}>
-          <span className={styles.warningTitle}>Schema differs between services</span>
-          {mismatch.mismatches?.map((m, i) => (
-            <span key={i}>
-              <span className="mono">{m.a}</span> ({m.messageA}) and <span className="mono">{m.b}</span> ({m.messageB}) differ on{" "}
-              {m.properties.map((p, j) => (
-                <span key={p}>
-                  {j > 0 && ", "}
-                  <span className="mono">{p}</span>
+      {s.warnings.length > 0 && (
+        // Keyed by subject so each newly selected subject starts collapsed.
+        <details key={node.id} className={styles.warnings}>
+          <summary className={styles.warningsSummary}>
+            <span className={styles.warnDot} aria-hidden="true" />
+            Warnings
+            <span className={styles.warningsCount}>{s.warnings.length}</span>
+          </summary>
+          <div className={styles.warningsBody}>
+          {brokers && (
+            <div className={styles.warning}>
+              <span className={styles.warningTitle}>May be different brokers</span>
+              <span>The services on this subject name different server hosts, so they may not talk to each other.</span>
+              {brokers.hosts?.map((h) => (
+                <span key={h.service}>
+                  {serviceTitle(graph, h.service)}: <span className="mono">{h.hosts.join(", ") || "no servers"}</span>
                 </span>
               ))}
-              .
-            </span>
-          ))}
-          <span>One of the documents may be out of date; regenerate it with asyncapi-gen.</span>
-        </div>
+            </div>
+          )}
+          {mismatch && (
+            <div className={styles.warning}>
+              <span className={styles.warningTitle}>Schema differs between services</span>
+              {mismatch.mismatches?.map((m, i) => (
+                <span key={i}>
+                  <span className="mono">{m.a}</span> ({m.messageA}) and <span className="mono">{m.b}</span> ({m.messageB}) differ on{" "}
+                  {m.properties.map((p, j) => (
+                    <span key={p}>
+                      {j > 0 && ", "}
+                      <span className="mono">{p}</span>
+                    </span>
+                  ))}
+                  .
+                </span>
+              ))}
+              <span>One of the documents may be out of date; regenerate it with asyncapi-gen.</span>
+            </div>
+          )}
+          </div>
+        </details>
       )}
       {!s.wildcard && (
         <section className={styles.detailSection}>

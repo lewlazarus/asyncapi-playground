@@ -66,7 +66,13 @@ describe("Explorer", () => {
     const filters = await screen.findByRole("complementary", { name: "Filters" });
     expect(within(filters).getByRole("checkbox", { name: /Users Service/ })).toBeChecked();
     expect(within(filters).getByRole("button", { name: "request / reply" })).toHaveAttribute("aria-pressed", "true");
-    expect(within(filters).getByRole("img", { name: "warning" })).toBeInTheDocument();
+    const dot = within(filters).getByRole("img", { name: "warning" });
+    expect(dot).toHaveAccessibleDescription(/Schema differs between services.*differ on 1 property: referrer/);
+    await userEvent.hover(dot);
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Schema differs between services");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("users.publishUserCreated (UserCreated) and billing.onUserCreated (UserCreated) differ on 1 property: referrer.");
+    await userEvent.unhover(dot);
+    expect(screen.queryByRole("tooltip")).toBeNull();
     expect(within(filters).getByText(/2 services · 1 subject · 2 operations/)).toBeInTheDocument();
     expect(screen.getByText("Declared in the documents, not observed at run time")).toBeInTheDocument();
     expect(screen.getByLabelText("Legend")).toHaveTextContent("publishes");
@@ -93,6 +99,11 @@ describe("Explorer", () => {
     render(<Explorer catalog={catalog} subject="users.created" />);
     const details = await screen.findByRole("complementary", { name: "Selection details" });
     expect(within(details).getByRole("heading", { name: "users.created" })).toBeInTheDocument();
+    const toggle = within(details).getByText("Warnings");
+    expect(toggle.closest("details")).not.toHaveAttribute("open");
+    expect(toggle).toHaveTextContent("Warnings1");
+    await userEvent.click(toggle);
+    expect(toggle.closest("details")).toHaveAttribute("open");
     const warning = within(details).getByText("Schema differs between services").parentElement!;
     expect(within(warning).getByText("referrer")).toBeInTheDocument();
     const pubs = within(details).getByRole("heading", { name: "Publishers" }).parentElement!;

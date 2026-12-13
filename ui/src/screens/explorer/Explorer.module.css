@@ -204,6 +204,36 @@
   flex: none;
 }
 
+.warnTip {
+  position: fixed;
+  z-index: 50;
+  transform: translateY(-50%);
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #e8c98f;
+  border-radius: 10px;
+  background: var(--note-bg);
+  color: var(--note-text);
+  box-shadow: 0 6px 20px rgba(22, 28, 43, 0.16);
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+
+.warnTipCause {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.warnTipFoot {
+  opacity: 0.8;
+}
+
 .filterFoot {
   margin-top: auto;
   border-top: 1px solid var(--border);
@@ -562,6 +592,68 @@
   line-height: 1.5;
   color: var(--note-text);
   overflow-wrap: anywhere;
+}
+
+.warnings {
+  border: 1px solid #e8c98f;
+  border-radius: 10px;
+  background: var(--note-bg);
+  color: var(--note-text);
+}
+
+.warningsSummary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.warningsSummary::-webkit-details-marker {
+  display: none;
+}
+
+.warningsSummary::after {
+  content: "";
+  margin-left: auto;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  /* The chevron is two sides of a rotated square, so it only fills half of
+     the square's height; it is moved by that half's offset to sit on the
+     text's centre line. */
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.warnings[open] .warningsSummary::after {
+  transform: translateY(3px) rotate(-135deg);
+}
+
+.warningsSummary .warnDot {
+  margin-left: 0;
+}
+
+.warningsCount {
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #fce3b8;
+  color: #5c3d00;
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.warningsBody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 10px 10px;
 }
 
 .warningTitle {

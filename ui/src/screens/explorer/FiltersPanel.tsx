@@ -1,5 +1,6 @@
 import type { Catalog, Graph } from "../../api/types";
 import { operationCount, serviceStats, tagStats, untagged, type ActionFilter, type Selection } from "./model";
+import { WarningDot } from "./WarningDot";
 import styles from "./Explorer.module.css";
 
 interface Props {
@@ -98,7 +99,7 @@ export function FiltersPanel({ catalog, graph, hiddenServices, hiddenActions, on
               >
                 <span className={styles.subjectName}>{s.address}</span>
                 {s.wildcard && <span className={styles.patternTag}>pattern</span>}
-                {s.warnings.length > 0 && <span className={styles.warnDot} role="img" aria-label="warning" title={s.warnings.map((w) => w.message).join("\n")} />}
+                {s.warnings.length > 0 && <WarningDot graph={graph} warnings={s.warnings} />}
               </button>
             );
           })}
