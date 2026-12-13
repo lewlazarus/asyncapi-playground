@@ -90,6 +90,8 @@ type Edge struct {
 	Label         string   `json:"label,omitempty"`
 	Messages      []string `json:"messages,omitempty"`
 	ReplyMessages []string `json:"replyMessages,omitempty"`
+	// Tags are the operation's tag names, in document order.
+	Tags []string `json:"tags,omitempty"`
 }
 
 // ServiceID and SubjectID return node IDs.
@@ -147,6 +149,9 @@ func operationEdge(op *catalog.Operation) Edge {
 	}
 	for _, m := range op.Messages {
 		e.Messages = append(e.Messages, m.Name)
+	}
+	for _, t := range op.Tags {
+		e.Tags = append(e.Tags, t.Name)
 	}
 	if op.Action == "send" {
 		e.Kind, e.Source, e.Target = "publishes", ServiceID(op.Service.Name), SubjectID(op.Address())

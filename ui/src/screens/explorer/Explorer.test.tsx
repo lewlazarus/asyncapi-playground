@@ -37,7 +37,7 @@ const graph: Graph = {
     },
   ],
   edges: [
-    { id: "op:users.publishUserCreated", source: "service:users", target: "subject:users.created", kind: "publishes", style: "solid", operation: "users.publishUserCreated", service: "users", action: "send" },
+    { id: "op:users.publishUserCreated", source: "service:users", target: "subject:users.created", kind: "publishes", style: "solid", operation: "users.publishUserCreated", service: "users", action: "send", tags: ["accounts"] },
     { id: "op:billing.onUserCreated", source: "subject:users.created", target: "service:billing", kind: "subscribes", style: "solid", operation: "billing.onUserCreated", service: "billing", action: "receive", queue: "billing" },
   ],
 };
@@ -74,6 +74,19 @@ describe("Explorer", () => {
 
     await userEvent.click(within(filters).getByRole("button", { name: "send" }));
     expect(within(filters).getByRole("button", { name: "send" })).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("WEB-76 filters by operation tag", async () => {
+    render(<Explorer catalog={catalog} />);
+    const filters = await screen.findByRole("complementary", { name: "Filters" });
+    const tag = within(filters).getByRole("button", { name: /^accounts/ });
+    expect(tag).toHaveAttribute("aria-pressed", "false");
+    expect(within(filters).getByRole("button", { name: /^untagged/ })).toBeInTheDocument();
+    expect(within(filters).queryByRole("button", { name: "Show all" })).toBeNull();
+    await userEvent.click(tag);
+    expect(tag).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(within(filters).getByRole("button", { name: "Show all" }));
+    expect(tag).toHaveAttribute("aria-pressed", "false");
   });
 
   it("WEB-61 WEB-72 WEB-73 WEB-78 selects the subject named in the URL and explains it", async () => {

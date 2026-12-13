@@ -1,5 +1,5 @@
 import type { Catalog, Graph } from "../../api/types";
-import { operationCount, serviceStats, type ActionFilter, type Selection } from "./model";
+import { operationCount, serviceStats, tagStats, untagged, type ActionFilter, type Selection } from "./model";
 import styles from "./Explorer.module.css";
 
 interface Props {
@@ -9,6 +9,9 @@ interface Props {
   hiddenActions: Set<ActionFilter>;
   onToggleService: (name: string) => void;
   onToggleAction: (a: ActionFilter) => void;
+  tags: Set<string>;
+  onToggleTag: (tag: string) => void;
+  onClearTags: () => void;
   selection: Selection;
   onPickSubject: (id: string) => void;
 }
@@ -19,10 +22,11 @@ const actions: { id: ActionFilter; label: string; cls: string }[] = [
   { id: "reply", label: "request / reply", cls: styles.chipReq },
 ];
 
-export function FiltersPanel({ catalog, graph, hiddenServices, hiddenActions, onToggleService, onToggleAction, selection, onPickSubject }: Props) {
+export function FiltersPanel({ catalog, graph, hiddenServices, hiddenActions, onToggleService, onToggleAction, tags, onToggleTag, onClearTags, selection, onPickSubject }: Props) {
   const stats = serviceStats(graph);
   const services = graph.nodes.filter((n) => n.kind === "service");
   const subjects = graph.nodes.filter((n) => n.kind === "subject");
+  const tagList = tagStats(graph);
   const docs = catalog.services.filter((s) => s.loaded).map((s) => s.document.path);
   return (
     <aside aria-label="Filters" className={styles.filters}>
@@ -52,6 +56,33 @@ export function FiltersPanel({ catalog, graph, hiddenServices, hiddenActions, on
           ))}
         </div>
       </section>
+      {tagList.length > 0 && (
+        <section className={styles.filterGroup}>
+          <div className={styles.filterHead}>
+            <h2 className="eyebrow">Tags</h2>
+            {tags.size > 0 && (
+              <button type="button" className={styles.clearTags} onClick={onClearTags}>
+                Show all
+              </button>
+            )}
+          </div>
+          <div className={styles.chips}>
+            {tagList.map((t) => (
+              <button
+                key={t.tag}
+                type="button"
+                aria-pressed={tags.has(t.tag)}
+                className={`${styles.tagChip} ${t.tag === untagged ? styles.tagChipNone : ""}`}
+                title={`${t.operations} ${t.operations === 1 ? "operation" : "operations"}`}
+                onClick={() => onToggleTag(t.tag)}
+              >
+                {t.tag === untagged ? "untagged" : t.tag}
+                <span className={styles.tagCount}>{t.operations}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
       <section className={styles.filterGroup}>
         <h2 className="eyebrow">Subjects</h2>
         <div className={styles.subjectList}>

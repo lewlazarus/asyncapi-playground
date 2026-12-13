@@ -340,6 +340,7 @@ export interface GraphEdge {
   label?: string;
   messages?: string[];
   replyMessages?: string[];
+  tags?: string[];
 }
 
 export interface Graph {

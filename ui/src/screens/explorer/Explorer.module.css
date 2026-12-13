@@ -108,6 +108,52 @@
   color: var(--code-literal);
 }
 
+.filterHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.clearTags {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--link);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tagChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 6px 10px 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border-input);
+  background: transparent;
+  color: var(--text);
+}
+
+.tagChip[aria-pressed="true"] {
+  border-color: #2098e0;
+  background: var(--selected-bg);
+  color: var(--selected-text);
+}
+
+.tagChipNone {
+  font-style: italic;
+}
+
+.tagCount {
+  font-size: 11px;
+  font-style: normal;
+  color: var(--text-muted);
+}
+
 .subjectList {
   display: flex;
   flex-direction: column;

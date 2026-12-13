@@ -1,5 +1,5 @@
 import type { Graph } from "../../api/types";
-import { related, visibleParts, type Filters } from "./model";
+import { related, tagStats, untagged, visibleParts, type Filters } from "./model";
 
 const g: Graph = {
   nodes: [
@@ -11,15 +11,15 @@ const g: Graph = {
     { id: "subject:users.>", kind: "subject", label: "users.>", subject: { address: "users.>", wildcard: true, hosts: [], messages: [], warnings: [] } },
   ],
   edges: [
-    { id: "op:users.pub", source: "service:users", target: "subject:users.created", kind: "publishes", style: "solid", service: "users", action: "send", operation: "users.pub" },
-    { id: "op:billing.on", source: "subject:users.created", target: "service:billing", kind: "subscribes", style: "solid", service: "billing", action: "receive", operation: "billing.on", queue: "billing" },
+    { id: "op:users.pub", source: "service:users", target: "subject:users.created", kind: "publishes", style: "solid", service: "users", action: "send", operation: "users.pub", tags: ["accounts", "events"] },
+    { id: "op:billing.on", source: "subject:users.created", target: "service:billing", kind: "subscribes", style: "solid", service: "billing", action: "receive", operation: "billing.on", queue: "billing", tags: ["events"] },
     { id: "op:users.get", source: "subject:users.get", target: "service:users", kind: "subscribes", style: "dashed", service: "users", action: "receive", operation: "users.get" },
     { id: "op:audit.all", source: "subject:users.>", target: "service:audit", kind: "subscribes", style: "solid", service: "audit", action: "receive", operation: "audit.all" },
     { id: "pattern:users.created->users.>", source: "subject:users.created", target: "subject:users.>", kind: "pattern", style: "dotted" },
   ],
 };
 
-const none: Filters = { hiddenServices: new Set(), hiddenActions: new Set() };
+const none: Filters = { hiddenServices: new Set(), hiddenActions: new Set(), tags: new Set() };
 
 describe("WEB-76 filters", () => {
   it("shows everything without filters", () => {
@@ -41,6 +41,37 @@ describe("WEB-76 filters", () => {
     expect(v.nodes.has("subject:users.get")).toBe(false);
     const r = visibleParts(g, { ...none, hiddenActions: new Set(["receive"]) });
     expect([...r.edges]).toEqual(["op:users.pub", "op:users.get"]);
+  });
+});
+
+describe("WEB-76 tag filter", () => {
+  it("keeps operations with any selected tag", () => {
+    const v = visibleParts(g, { ...none, tags: new Set(["accounts"]) });
+    expect([...v.edges]).toEqual(["op:users.pub"]);
+    expect([...v.nodes].sort()).toEqual(["service:audit", "service:billing", "service:users", "subject:users.created"]);
+    const both = visibleParts(g, { ...none, tags: new Set(["accounts", "events"]) });
+    expect([...both.edges]).toEqual(["op:users.pub", "op:billing.on"]);
+  });
+
+  it("selects untagged operations, and pattern edges follow their subjects", () => {
+    const v = visibleParts(g, { ...none, tags: new Set([untagged, "events"]) });
+    expect(v.edges.size).toBe(5);
+    const only = visibleParts(g, { ...none, tags: new Set([untagged]) });
+    expect([...only.edges]).toEqual(["op:users.get", "op:audit.all"]);
+  });
+
+  it("combines with the other filters", () => {
+    const v = visibleParts(g, { ...none, hiddenActions: new Set(["receive"]), tags: new Set(["events"]) });
+    expect([...v.edges]).toEqual(["op:users.pub"]);
+  });
+
+  it("counts operations per tag, untagged last", () => {
+    expect(tagStats(g)).toEqual([
+      { tag: "accounts", operations: 1 },
+      { tag: "events", operations: 2 },
+      { tag: untagged, operations: 2 },
+    ]);
+    expect(tagStats({ ...g, edges: g.edges.map((e) => ({ ...e, tags: undefined })) })).toEqual([]);
   });
 });
 

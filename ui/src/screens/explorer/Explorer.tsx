@@ -44,6 +44,7 @@ function ExplorerView({ catalog, graph, subject }: { catalog: Catalog; graph: Gr
   const [layoutError, setLayoutError] = useState<string>();
   const [hiddenServices, setHiddenServices] = useState<Set<string>>(new Set());
   const [hiddenActions, setHiddenActions] = useState<Set<ActionFilter>>(new Set());
+  const [tags, setTags] = useState<Set<string>>(new Set());
   const [selection, setSelection] = useState<Selection>(subject ? { kind: "node", id: `subject:${subject}` } : undefined);
   const [focus, setFocus] = useState<{ ids: string[]; n: number }>();
   // selected mirrors selection for the URL effect below, which must not
@@ -72,7 +73,7 @@ function ExplorerView({ catalog, graph, subject }: { catalog: Catalog; graph: Gr
   }, [subject, graph]);
 
   const positions = useMemo<Positions>(() => ({ ...(auto ?? {}), ...dragged }), [auto, dragged]);
-  const visible = useMemo(() => visibleParts(graph, { hiddenServices, hiddenActions }), [graph, hiddenServices, hiddenActions]);
+  const visible = useMemo(() => visibleParts(graph, { hiddenServices, hiddenActions, tags }), [graph, hiddenServices, hiddenActions, tags]);
   const highlight = useMemo(() => related(graph, selection), [graph, selection]);
 
   const select = useCallback((s: Selection) => {
@@ -141,6 +142,9 @@ function ExplorerView({ catalog, graph, subject }: { catalog: Catalog; graph: Gr
         hiddenActions={hiddenActions}
         onToggleService={(s) => setHiddenServices((h) => toggle(h, s))}
         onToggleAction={(a) => setHiddenActions((h) => toggle(h, a))}
+        tags={tags}
+        onToggleTag={(t) => setTags((s) => toggle(s, t))}
+        onClearTags={() => setTags(new Set())}
         selection={selection}
         onPickSubject={(id) => {
           select({ kind: "node", id });

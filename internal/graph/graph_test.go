@@ -122,3 +122,13 @@ func TestGraph_WEB73_IgnoresDescriptionsExamplesAndExtensions(t *testing.T) {
 		t.Errorf("warnings = %+v", w)
 	}
 }
+
+func TestGraph_WEB76_OperationEdgesCarryTags(t *testing.T) {
+	g := build(t, "features")
+	if e := edge(g, "op:orders.publishOrderPlaced"); e == nil || !slices.Equal(e.Tags, []string{"jetstream"}) {
+		t.Errorf("tagged operation edge = %+v", e)
+	}
+	if e := edge(g, "op:orders.ping"); e == nil || e.Tags != nil {
+		t.Errorf("untagged operation edge = %+v", e)
+	}
+}

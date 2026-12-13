@@ -21,7 +21,7 @@ const positions = { "service:users": { x: 0, y: 0 }, "subject:users.*": { x: 300
 
 describe("export image", () => {
   it("WEB-80 draws the shown services, subjects, links and legend", () => {
-    const svg = toSvg(buildScene(graph, positions, visibleParts(graph, { hiddenServices: new Set(), hiddenActions: new Set() })));
+    const svg = toSvg(buildScene(graph, positions, visibleParts(graph, { hiddenServices: new Set(), hiddenActions: new Set(), tags: new Set() })));
     expect(svg).toMatch(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
     expect(svg).toContain("Users &lt;Service&gt;");
     expect(svg).toContain("1.0.0 · 1 operation");
@@ -35,20 +35,20 @@ describe("export image", () => {
   });
 
   it("WEB-80 leaves out what the filters hide", () => {
-    const visible = visibleParts(graph, { hiddenServices: new Set(["billing"]), hiddenActions: new Set() });
+    const visible = visibleParts(graph, { hiddenServices: new Set(["billing"]), hiddenActions: new Set(), tags: new Set() });
     const scene = buildScene(graph, positions, visible);
     const svg = toSvg(scene);
     expect(svg).not.toContain("Billing Service");
     expect(svg).not.toContain("queue: workers");
     expect(svg).toContain(">users.*<");
     // The picture is cropped to what is shown.
-    const all = buildScene(graph, positions, visibleParts(graph, { hiddenServices: new Set(), hiddenActions: new Set() }));
+    const all = buildScene(graph, positions, visibleParts(graph, { hiddenServices: new Set(), hiddenActions: new Set(), tags: new Set() }));
     expect(scene.width).toBeLessThan(all.width);
   });
 
   it("WEB-80 keeps links that turn back to the left inside the picture", () => {
     const back: Graph = { nodes: graph.nodes, edges: [{ ...graph.edges[1], source: "subject:users.*", target: "service:users", service: "users" }] };
-    const scene = buildScene(back, positions, visibleParts(back, { hiddenServices: new Set(), hiddenActions: new Set() }));
+    const scene = buildScene(back, positions, visibleParts(back, { hiddenServices: new Set(), hiddenActions: new Set(), tags: new Set() }));
     const path = scene.shapes.find((s) => s.t === "path" && s.d.includes("C"));
     const xs = (path as { d: string }).d.match(/-?\d+(\.\d+)?/g)!.map(Number).filter((_, i) => i % 2 === 0);
     expect(Math.max(...xs)).toBeLessThanOrEqual(scene.width);
