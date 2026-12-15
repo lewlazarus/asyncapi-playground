@@ -32,7 +32,7 @@ install or run it.
 
 ### With Go
 
-Requires Go 1.27 or later.
+Requires Go 1.26 or later.
 
 ```bash
 go install github.com/lewlazarus/asyncapi-playground@latest
@@ -41,7 +41,7 @@ go install github.com/lewlazarus/asyncapi-playground@latest
 ### As a tool of your module
 
 Pin the version in your `go.mod` and run it with `go tool`. This raises your
-module's `go` line to 1.27 if it is lower.
+module's `go` line to 1.26 if it is lower.
 
 ```bash
 go get -tool github.com/lewlazarus/asyncapi-playground@latest
