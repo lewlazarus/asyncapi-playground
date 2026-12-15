@@ -748,8 +748,8 @@
 
 .actions {
   display: flex;
+  flex-direction: column;
   gap: 10px;
-  flex-wrap: wrap;
   margin-top: auto;
 }
 
@@ -762,7 +762,6 @@
 
 .primary,
 .secondary {
-  flex: 1 1 130px;
   text-align: center;
   text-decoration: none;
   font-weight: 600;

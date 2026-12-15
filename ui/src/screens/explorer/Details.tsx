@@ -95,11 +95,11 @@ function Actions({ refs }: { refs: string[] }) {
     const [svc, opId] = splitRef(refs[0]);
     return (
       <div className={styles.actions}>
-        <a className={styles.primary} href={routeHref({ screen: "playground", ref: refs[0] })}>
-          Try it
-        </a>
         <a className={styles.secondary} href={routeHref({ screen: "reference", service: svc, kind: "operations", id: opId })}>
           View in Reference
+        </a>
+        <a className={styles.primary} href={routeHref({ screen: "playground", ref: refs[0] })}>
+          Try it
         </a>
       </div>
     );
